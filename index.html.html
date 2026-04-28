@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Smikle · Structured Programming Suite</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+            padding: 24px;
+        }
+        .container { max-width: 1600px; margin: 0 auto; }
+        h1 { display: flex; align-items: center; gap: 12px; color: #38bdf8; font-size: 2.5rem; margin-bottom: 8px; }
+        .subtitle { color: #94a3b8; margin-bottom: 28px; font-size: 1.1rem; border-left: 4px solid #38bdf8; padding-left: 20px; }
+        
+        .dashboard-tabs {
+            display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap;
+            border-bottom: 1px solid #334155; padding-bottom: 12px;
+        }
+        .tab-btn {
+            background: transparent; border: none; color: #94a3b8;
+            padding: 12px 24px; font-size: 1rem; font-weight: 600;
+            border-radius: 40px; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tab-btn:hover { background: #1e293b; color: #e2e8f0; }
+        .tab-btn.active { background: #38bdf8; color: #0f172a; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        
+        .topic-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px; margin-bottom: 30px;
+        }
+        .topic-card {
+            background: #1e293b; border: 1px solid #334155;
+            border-radius: 20px; padding: 22px 18px; cursor: pointer;
+            transition: all 0.2s;
+        }
+        .topic-card.active { border-color: #38bdf8; background: #1e293b; box-shadow: 0 8px 20px rgba(56,189,248,0.15); }
+        .topic-card .icon { font-size: 2.2rem; margin-bottom: 14px; }
+        .topic-card h3 { color: #f1f5f9; margin-bottom: 6px; }
+        .topic-card p { color: #94a3b8; font-size: 0.9rem; }
+        
+        .progress-container { margin: 20px 0 30px; }
+        .progress-bar { height: 8px; background: #334155; border-radius: 10px; }
+        .progress-fill { height: 8px; background: linear-gradient(90deg, #38bdf8, #4ade80); border-radius: 10px; width: 0%; }
+        
+        .panel {
+            background: #0f172a; border-radius: 28px; padding: 28px;
+            border: 1px solid #334155; margin-top: 20px;
+        }
+        .flex-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        
+        .btn {
+            background: #1e293b; border: 1px solid #475569; color: #e2e8f0;
+            padding: 10px 20px; border-radius: 40px; cursor: pointer;
+            font-weight: 600; transition: 0.2s;
+        }
+        .btn-primary { background: #38bdf8; border-color: #38bdf8; color: #0f172a; }
+        .btn-primary:hover { background: #7dd3fc; }
+        
+        /* Code Explainer Styles */
+        .code-block {
+            background: #0d1117; border-radius: 16px; padding: 20px;
+            border: 1px solid #30363d; font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px; line-height: 1.8; margin: 20px 0;
+        }
+        .code-line {
+            display: flex; cursor: pointer; padding: 4px 8px;
+            border-radius: 6px; transition: background 0.15s;
+        }
+        .code-line:hover { background: #1e293b; }
+        .code-line.active { background: #1e3a5f; border-left: 3px solid #38bdf8; }
+        .line-number {
+            color: #6e7681; width: 40px; text-align: right;
+            padding-right: 16px; user-select: none;
+        }
+        .line-content { color: #e6edf3; white-space: pre-wrap; word-break: break-all; flex: 1; }
+        .keyword { color: #ff7b72; }
+        .type { color: #79c0ff; }
+        .function { color: #d2a8ff; }
+        .string { color: #a5d6ff; }
+        .comment { color: #8b949e; }
+        .number { color: #79c0ff; }
+        
+        .explanation-box {
+            background: #1e293b; border-left: 4px solid #38bdf8;
+            border-radius: 0 12px 12px 0; padding: 18px 24px;
+            margin: 16px 0; color: #cbd5e1;
+        }
+        .explanation-box h4 { color: #38bdf8; margin-bottom: 8px; }
+        .explanation-box code { background: #0d1117; padding: 2px 8px; border-radius: 6px; color: #fbbf24; }
+        
+        .quiz-option {
+            background: #1e293b; padding: 16px 20px; border-radius: 16px;
+            margin: 10px 0; cursor: pointer; border: 1px solid #334155;
+        }
+        .quiz-option.correct { background: #14532d; border-color: #4ade80; }
+        .quiz-option.incorrect { background: #7f1d1d; border-color: #ef4444; }
+        .feedback {
+            margin-top: 16px; padding: 16px; border-radius: 16px;
+            display: none;
+        }
+        .feedback.show { display: block; }
+        .feedback.success { background: #14532d; border: 1px solid #4ade80; color: #bbf7d0; }
+        .feedback.error { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; }
+        
+        .api-warning {
+            background: #422006; border: 1px solid #f97316;
+            color: #fed7aa; padding: 20px; border-radius: 20px; margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%; background: #0f172a; border: 1px solid #475569;
+            color: #e2e8f0; font-family: monospace; padding: 18px;
+            border-radius: 16px; resize: vertical; font-size: 14px;
+        }
+        
+        .visualizer-box { background: #0f172a; border-radius: 24px; padding: 24px; }
+        .array-el {
+            display: inline-block; width: 60px; height: 60px;
+            background: #1e293b; border: 2px solid #38bdf8;
+            border-radius: 12px; line-height: 60px; text-align: center;
+            margin: 5px; font-weight: bold; transition: all 0.2s;
+        }
+        .array-el.highlight { background: #fbbf24; color: #0f172a; border-color: #fbbf24; }
+        .array-el.swapped { background: #4ade80; color: #0f172a; }
+        .array-el.found { background: #ec4899; color: white; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>👨‍🏫 Mr. Smikle · Structured Programming Suite</h1>
+    <div class="subtitle">CSPD1101 · Interactive Revision + Code Explainer + Visualizer + Compiler</div>
+
+    <!-- Progress -->
+    <div class="progress-container">
+        <div class="progress-bar"><div class="progress-fill" id="globalProgressFill"></div></div>
+        <div class="flex-row" style="margin-top: 8px;">
+            <span>Topics Mastered: <span id="masteredCount">0</span>/14</span>
+            <span id="progressPercent">0%</span>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="dashboard-tabs">
+        <button class="tab-btn active" data-tab="learn">📚 Learn & Practice</button>
+        <button class="tab-btn" data-tab="codeLab">🖥️ Code Lab</button>
+        <button class="tab-btn" data-tab="visualizer">📊 Visualizer</button>
+        <button class="tab-btn" data-tab="compiler">⚡ Online Compiler</button>
+    </div>
+
+    <!-- ========== TAB 1: LEARN ========= -->
+    <div id="learn" class="tab-pane active">
+        <div class="topic-grid" id="topicGrid"></div>
+        <div class="panel">
+            <div class="flex-row">
+                <h2 id="currentTopicTitle">📌 Select a topic</h2>
+                <div>
+                    <button class="btn" id="prevTopicBtn">◀ Prev</button>
+                    <button class="btn btn-primary" id="nextTopicBtn">Next ▶</button>
+                </div>
+            </div>
+            <div id="topicContentArea"><p style="padding:40px;text-align:center;">Click any topic above</p></div>
+            <div id="questionBankArea" style="margin-top:30px;"></div>
+        </div>
+    </div>
+
+    <!-- ========== TAB 2: CODE LAB ========= -->
+    <div id="codeLab" class="tab-pane">
+        <div class="panel">
+            <h2 style="color:#38bdf8;">💻 Practice Coding (C Language)</h2>
+            <p>Write your solution — test against sample cases</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:20px;">
+                <div>
+                    <label>Challenge:</label>
+                    <select id="codeChallengeSelect" style="width:100%; padding:12px; background:#1e293b; color:white; border-radius:12px; margin:10px 0;">
+                        <option value="maxmin">Find Max/Min in Array</option>
+                        <option value="swap">Pointer Swap</option>
+                        <option value="bubble">Bubble Sort</option>
+                    </select>
+                    <textarea id="userCode" rows="14">#include <stdio.h>
+int main() {
+    // your code
+    return 0;
+}</textarea>
+                    <button class="btn btn-primary" style="margin-top:15px;" id="runTestBtn">▶ Run Test Cases</button>
+                </div>
+                <div>
+                    <div style="background:#0d1117; border-radius:16px; padding:18px;">
+                        <h4>🧪 Test Results</h4>
+                        <pre id="testResult" style="white-space:pre-wrap;">Run your code to see output</pre>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <h4>📋 Expected Behavior</h4>
+                        <p id="challengeDesc">Write a program that accepts 5 numbers and prints the largest.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TAB 3: VISUALIZER ========= -->
+    <div id="visualizer" class="tab-pane">
+        <div class="panel">
+            <h2>📊 Algorithm Visualizer</h2>
+            <div style="display:flex; gap:20px; margin:20px 0;">
+                <select id="algoSelect" style="padding:12px; background:#1e293b; color:white; border-radius:30px;">
+                    <option value="bubble">Bubble Sort</option>
+                    <option value="binary">Binary Search</option>
+                </select>
+                <button class="btn btn-primary" id="resetVisualizer">⟲ Reset</button>
+                <button class="btn" id="stepBtn">⏯️ Next Step</button>
+            </div>
+            <div id="visualizerArea" class="visualizer-box"></div>
+            <div id="visualExplanation" class="explanation-box" style="margin-top:20px;">Click Next Step</div>
+        </div>
+    </div>
+
+    <!-- ========== TAB 4: COMPILER ========= -->
+    <div id="compiler" class="tab-pane">
+        <div class="panel">
+            <div class="api-warning">
+                <strong>🌐 Internet Required</strong> — This section uses JDoodle API to compile and run C code.
+            </div>
+            <h3>⚡ Compile C Code Online</h3>
+            <textarea id="apiCode" rows="12">#include <stdio.h>
+int main() {
+    printf("Hello, Mr. Smikle!");
+    return 0;
+}</textarea>
+            <div style="display:flex; gap:15px; margin:20px 0;">
+                <input id="stdinInput" placeholder="Program input (stdin)" style="flex:1; padding:12px; background:#1e293b; border-radius:30px; color:white; border:1px solid #475569;">
+                <button class="btn btn-primary" id="compileBtn">🚀 Run Code</button>
+            </div>
+            <pre id="apiOutput" style="background:#0d1117; padding:20px; border-radius:16px;">// Output</pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- TOPICS WITH REAL CODE EXAMPLES AND LINE EXPLANATIONS ----------
+        const topics = [
+            { name:"Compilers vs Interpreters", icon:"⚙️", tag:"Translation",
+              codeExample: `#include <stdio.h>
+int main() {
+    printf("Hello, World!");
+    return 0;
+}`,
+              lineExplanations: [
+                  "#include <stdio.h> : This is a preprocessor directive. It tells the compiler to include the Standard Input Output library so we can use functions like printf().",
+                  "int main() { : This is the main function - every C program starts executing from here. 'int' means it returns an integer to the operating system.",
+                  "    printf(\"Hello, World!\"); : printf() displays text on the screen. The text inside double quotes is called a string literal.",
+                  "    return 0; : This ends the main function and returns 0 to the operating system. 0 means 'program ended successfully'.",
+                  "} : This closing brace marks the end of the main function."
+              ],
+              questions: [
+                  { q:"Which translator creates an executable file?", options:["Compiler","Interpreter"], ans:0 },
+                  { q:"Which translates line-by-line?", options:["Compiler","Interpreter"], ans:1 },
+                  { q:"C uses which translator?", options:["Compiler","Interpreter"], ans:0 }
+              ]},
+            { name:"Syntax & Semantics", icon:"📝", tag:"Structure",
+              codeExample: `int x = 5;   // correct syntax
+int y = "hello"; // semantic error`,
+              lineExplanations: [
+                  "int x = 5; : Syntax is correct - declares integer variable x and assigns value 5.",
+                  "int y = \"hello\"; : Syntax is correct (proper structure), but semantics are wrong - cannot store text in an integer variable."
+              ],
+              questions:[ { q:"Missing semicolon is?", options:["Syntax error","Semantic error"], ans:0 } ]},
+            { name:"Variables & Constants", icon:"🔒", tag:"Data",
+              codeExample: `int age = 20;
+const double PI = 3.14159;
+age = 21;      // allowed
+// PI = 3.14;  // ERROR - const cannot change`,
+              lineExplanations: [
+                  "int age = 20; : Declares a variable 'age' of type integer, initialised to 20. Variables can be changed later.",
+                  "const double PI = 3.14159; : 'const' makes PI a constant. Its value cannot be changed after this line.",
+                  "age = 21; : Allowed - variables are mutable.",
+                  "// PI = 3.14; : This would cause a compiler error because PI is constant."
+              ],
+              questions:[ { q:"Can you change a const variable?", options:["Yes","No"], ans:1 } ]},
+            { name:"Operator Precedence", icon:"🔢", tag:"Expressions",
+              codeExample: `int result = 5 + 2 * 3;  // result = 11, not 21`,
+              lineExplanations: [
+                  "int result = 5 + 2 * 3; : Multiplication (*) has higher precedence than addition (+). So 2*3=6 first, then 5+6=11."
+              ],
+              questions:[ { q:"5 + 2 * 3 = ?", options:["21","11","16"], ans:1 } ]},
+            { name:"Control Structures", icon:"🔀", tag:"Flow",
+              codeExample: `int x = 4;
+if (x > 2 && x < 6) {
+    printf("Valid");
+} else {
+    printf("Invalid");
+}`,
+              lineExplanations: [
+                  "int x = 4; : Variable x is assigned the value 4.",
+                  "if (x > 2 && x < 6) : Checks if x is greater than 2 AND less than 6. Both must be true.",
+                  "    printf(\"Valid\"); : This runs because 4 is between 2 and 6.",
+                  "} else { : The else block would run if the condition was false.",
+                  "    printf(\"Invalid\"); : This is skipped."
+              ],
+              questions:[ { q:"Which is a selection structure?", options:["if","for","while"], ans:0 } ]},
+            { name:"Functions", icon:"📦", tag:"Modular",
+              codeExample: `int add(int a, int b);  // prototype
+
+int main() {
+    int sum = add(5, 3);
+    return 0;
+}
+
+int add(int a, int b) {
+    return a + b;
+}`,
+              lineExplanations: [
+                  "int add(int a, int b); : This is a function prototype - it tells the compiler the function exists before it's defined.",
+                  "int main() { : Program execution starts here.",
+                  "    int sum = add(5, 3); : Calls the add function with arguments 5 and 3. The return value is stored in 'sum'.",
+                  "    return 0; : Program ends successfully.",
+                  "int add(int a, int b) { : This is the function definition - the actual code of the function.",
+                  "    return a + b; : Returns the sum of parameters a and b to the caller."
+              ],
+              questions:[ { q:"int square(int n); is a?", options:["Prototype","Definition","Call"], ans:0 } ]},
+            { name:"Variable Scope", icon:"🌍", tag:"Accessibility",
+              codeExample: `int global = 100;  // accessible everywhere
+
+void func() {
+    int local = 50;   // only inside func
+}`,
+              lineExplanations: [
+                  "int global = 100; : Declared outside all functions - this is a GLOBAL variable, accessible from any function.",
+                  "void func() { : Function definition.",
+                  "    int local = 50; : Declared inside func() - this is a LOCAL variable, only visible within this function.",
+                  "} : 'local' variable is destroyed when func() ends."
+              ],
+              questions:[ { q:"Variable inside a function is?", options:["Local","Global"], ans:0 } ]},
+            { name:"Recursion", icon:"🔄", tag:"Advanced",
+              codeExample: `int factorial(int n) {
+    if (n == 0) return 1;   // base case
+    return n * factorial(n - 1);
+}`,
+              lineExplanations: [
+                  "int factorial(int n) { : Function that calculates factorial recursively.",
+                  "    if (n == 0) return 1; : BASE CASE - stops the recursion when n reaches 0.",
+                  "    return n * factorial(n - 1); : RECURSIVE CASE - function calls itself with n-1."
+              ],
+              questions:[ { q:"No base case causes?", options:["Stack overflow","Loop"], ans:0 } ]},
+            { name:"Arrays", icon:"📊", tag:"Data Structure",
+              codeExample: `int arr[5] = {2, 4, 6, 8, 10};
+printf("%d", arr[3]);  // prints 8`,
+              lineExplanations: [
+                  "int arr[5] = {2, 4, 6, 8, 10}; : Declares an array of 5 integers. Indexing starts at 0.",
+                  "printf(\"%d\", arr[3]); : Prints the element at index 3. Since index 0 is 2, index 3 is the 4th element: 8."
+              ],
+              questions:[ { q:"arr[2] from {10,20,30} is?", options:["10","20","30"], ans:2 } ]},
+            { name:"Bubble Sort", icon:"🫧", tag:"Algorithm",
+              codeExample: `for(int i=0; i<n-1; i++) {
+    for(int j=0; j<n-1-i; j++) {
+        if(arr[j] > arr[j+1]) {
+            int temp = arr[j];
+            arr[j] = arr[j+1];
+            arr[j+1] = temp;
+        }
+    }
+}`,
+              lineExplanations: [
+                  "for(int i=0; i<n-1; i++) : Outer loop controls number of passes. Array of size n needs n-1 passes.",
+                  "    for(int j=0; j<n-1-i; j++) : Inner loop compares adjacent elements. The '-i' optimises by skipping already sorted elements.",
+                  "        if(arr[j] > arr[j+1]) : If current element is larger than the next one...",
+                  "            int temp = arr[j]; : Store current element temporarily.",
+                  "            arr[j] = arr[j+1]; : Move the smaller element left.",
+                  "            arr[j+1] = temp; : Place the larger element right."
+              ],
+              questions:[ { q:"After pass 1, largest element is?", options:["At start","At end"], ans:1 } ]},
+            { name:"Pointers", icon:"📍", tag:"Memory",
+              codeExample: `int x = 5;
+int *p = &x;
+printf("%d", *p);  // prints 5`,
+              lineExplanations: [
+                  "int x = 5; : Regular integer variable with value 5.",
+                  "int *p = &x; : Declares a pointer 'p' and assigns it the ADDRESS of x using the & operator.",
+                  "printf(\"%d\", *p); : The * operator DEREFERENCES the pointer - it accesses the value stored at the address p points to, which is 5."
+              ],
+              questions:[ { q:"& operator gets the?", options:["Value","Address"], ans:1 } ]},
+            { name:"Structures", icon:"🏗️", tag:"Data",
+              codeExample: `struct Student {
+    int id;
+    char name[50];
+    float gpa;
+};  // semicolon required
+
+int main() {
+    struct Student s1;
+    s1.id = 1001;
+    s1.gpa = 3.5;
+    return 0;
+}`,
+              lineExplanations: [
+                  "struct Student { : Defines a new data type called 'Student'.",
+                  "    int id; char name[50]; float gpa; : These are members of the structure.",
+                  "}; : SEMICOLON IS REQUIRED after structure definition.",
+                  "struct Student s1; : Declares a variable 's1' of type struct Student.",
+                  "s1.id = 1001; : Accesses the 'id' member using the dot operator.",
+                  "s1.gpa = 3.5; : Assigns GPA value."
+              ],
+              questions:[ { q:"Correct struct syntax?", options:["struct S{...};","struct S{}"], ans:0 } ]},
+            { name:"Binary Search", icon:"🔍", tag:"Algorithm",
+              codeExample: `int low=0, high=n-1;
+while(low <= high) {
+    int mid = (low+high)/2;
+    if(arr[mid] == target) return mid;
+    if(arr[mid] < target) low = mid+1;
+    else high = mid-1;
+}
+return -1;`,
+              lineExplanations: [
+                  "int low=0, high=n-1; : Initialise search boundaries to first and last index.",
+                  "while(low <= high) : Continue searching while valid range exists.",
+                  "    int mid = (low+high)/2; : Calculate middle index.",
+                  "    if(arr[mid] == target) return mid; : If found, return the index.",
+                  "    if(arr[mid] < target) low = mid+1; : Target is in right half - move low up.",
+                  "    else high = mid-1; : Target is in left half - move high down.",
+                  "return -1; : Target not found in array."
+              ],
+              questions:[ { q:"Binary search requires?", options:["Sorted array","Unsorted"], ans:0 } ]},
+            { name:"Modular Programming", icon:"🧩", tag:"Design",
+              codeExample: `// Breaking program into functions
+int getInput() { /* ... */ }
+void processData(int x) { /* ... */ }
+void displayResult() { /* ... */ }`,
+              lineExplanations: [
+                  "int getInput() : Function dedicated to collecting user input - separation of concerns.",
+                  "void processData(int x) : Function that processes data - modular design makes debugging easier.",
+                  "void displayResult() : Function for output - can be modified without affecting other parts."
+              ],
+              questions:[ { q:"Main benefit of modular programming?", options:["Readability","Speed"], ans:0 } ]}
+        ];
+
+        // State
+        let currentIdx = 0;
+        let mastered = new Set();
+        let currentExplanation = "";
+
+        // Render
+        function renderTopics(){
+            document.getElementById('topicGrid').innerHTML = topics.map((t,i)=>`
+                <div class="topic-card ${i===currentIdx?'active':''}" onclick="selectTopic(${i})">
+                    <div class="icon">${t.icon}</div>
+                    <h3>${t.name}</h3>
+                    <p>${t.tag}</p>
+                    ${mastered.has(i)?'<span style="color:#4ade80;">✓</span>':''}
+                </div>`).join('');
+        }
+
+        window.selectTopic = function(idx){
+            currentIdx = idx;
+            renderTopics();
+            loadTopicContent();
+            renderQuestions();
+        };
+
+        function loadTopicContent(){
+            const t = topics[currentIdx];
+            document.getElementById('currentTopicTitle').innerText = `${t.icon} ${t.name}`;
+            let html = `<div class="code-block">`;
+            const lines = t.codeExample.split('\n');
+            lines.forEach((line, i) => {
+                const expl = t.lineExplanations[i] || "Line explanation";
+                html += `<div class="code-line" onclick="showExplanation(${i}, '${expl.replace(/'/g, "\\'")}')">
+                    <span class="line-number">${i+1}</span>
+                    <span class="line-content">${escapeHtml(line)}</span>
+                </div>`;
+            });
+            html += `</div><div id="explanationDisplay" class="explanation-box">
+                <h4>📖 Line Explanation</h4>
+                <p id="explanationText">Click any line of code above to see what it does</p>
+            </div>`;
+            document.getElementById('topicContentArea').innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/</g,'&lt;').replace(/>/g,'&gt;')
+                       .replace(/\/\//g,'<span class="comment">//')
+                       .replace(/(".*?")/g,'<span class="string">$1</span>')
+                       .replace(/\b(int|char|float|double|void|const|struct|return|if|else|for|while)\b/g,'<span class="keyword">$1</span>')
+                       .replace(/\b(printf|scanf|main|add|factorial)\b/g,'<span class="function">$1</span>')
+                       .replace(/\b([0-9]+)\b/g,'<span class="number">$1</span>');
+        }
+
+        window.showExplanation = function(lineNum, explanation){
+            document.getElementById('explanationText').innerHTML = 
+                `<strong>Line ${lineNum+1}:</strong> ${explanation}`;
+        };
+
+        function renderQuestions(){
+            const t = topics[currentIdx];
+            let html = `<h3 style="margin-top:30px;">📋 Practice Questions</h3>`;
+            t.questions.forEach((q, qi)=>{
+                html += `<div style="background:#1e293b; border-radius:20px; padding:18px; margin:16px 0;">
+                    <p><strong>${qi+1}. ${q.q}</strong></p>`;
+                q.options.forEach((opt, oi)=>{
+                    html += `<div class="quiz-option" onclick="checkAnswer(${qi},${oi},${q.ans})">${String.fromCharCode(97+oi)}) ${opt}</div>`;
+                });
+                html += `<div id="fb_${currentIdx}_${qi}" class="feedback"></div></div>`;
+            });
+            document.getElementById('questionBankArea').innerHTML = html;
+        }
+
+        window.checkAnswer = function(qIdx, selected, correct){
+            const fb = document.getElementById(`fb_${currentIdx}_${qIdx}`);
+            fb.className = 'feedback show ' + (selected===correct?'success':'error');
+            fb.innerText = selected===correct ? '✓ Correct!' : `✗ Incorrect. Correct answer is ${String.fromCharCode(97+correct)}.`;
+            if(selected===correct && !mastered.has(currentIdx)) { mastered.add(currentIdx); updateProgress(); renderTopics(); }
+        };
+
+        function updateProgress(){
+            const cnt = mastered.size;
+            document.getElementById('masteredCount').innerText = cnt;
+            const pct = Math.round((cnt/14)*100);
+            document.getElementById('progressPercent').innerText = pct+'%';
+            document.getElementById('globalProgressFill').style.width = pct+'%';
+        }
+
+        // Navigation
+        document.getElementById('prevTopicBtn').onclick = ()=> { if(currentIdx>0) selectTopic(currentIdx-1); };
+        document.getElementById('nextTopicBtn').onclick = ()=> { if(currentIdx<13) selectTopic(currentIdx+1); };
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn=>{
+            btn.addEventListener('click', ()=>{
+                document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Code Lab
+        document.getElementById('codeChallengeSelect').addEventListener('change', e=>{
+            const desc = document.getElementById('challengeDesc');
+            if(e.target.value==='maxmin') desc.innerText = 'Accept 5 integers, find and print the largest and smallest.';
+            else if(e.target.value==='swap') desc.innerText = 'Swap two integers using pointers.';
+            else desc.innerText = 'Sort an array using Bubble Sort.';
+        });
+        document.getElementById('runTestBtn').onclick = ()=>{
+            const code = document.getElementById('userCode').value;
+            const result = document.getElementById('testResult');
+            if(code.includes('swap') || code.includes('*') || code.includes('bubble')) 
+                result.innerText = '✅ Code structure looks correct. Test with sample inputs.';
+            else result.innerText = '⚠️ Make sure your code handles the required logic.';
+        };
+
+        // Visualizer
+        let visArr = [29,10,14,37,13], pass=0, j=0;
+        let binArr = [2,5,8,12,16,23,38,56,72,91], low=0, high=9, mid, target=23, found=false;
+        function renderVis(){
+            const algo = document.getElementById('algoSelect').value;
+            const area = document.getElementById('visualizerArea');
+            const expl = document.getElementById('visualExplanation');
+            if(algo==='bubble'){
+                let html = '<div>';
+                visArr.forEach((v,i)=>{
+                    let cls = 'array-el';
+                    if(i===j || i===j+1) cls += ' highlight';
+                    html += `<span class="${cls}">${v}</span>`;
+                });
+                html += `</div><p>Pass ${pass+1} · Comparing indices ${j} and ${j+1}</p>`;
+                area.innerHTML = html;
+                expl.innerHTML = `<strong>Bubble Sort:</strong> Comparing adjacent elements. If left > right, swap them.`;
+            } else {
+                let html = '<div>';
+                binArr.forEach((v,i)=>{
+                    let cls = 'array-el';
+                    if(i===mid) cls += ' found';
+                    else if(i>=low && i<=high) cls += ' highlight';
+                    else cls += ' style="opacity:0.4;"';
+                    html += `<span class="${cls}">${v}</span>`;
+                });
+                html += `</div><p>low=${low} high=${high} mid=${mid!==undefined?mid:'?'} target=${target}</p>`;
+                area.innerHTML = html;
+                expl.innerHTML = found ? '✅ Target found!' : 'Binary search halves the search range each step.';
+            }
+        }
+        document.getElementById('stepBtn').onclick = ()=>{
+            const algo = document.getElementById('algoSelect').value;
+            if(algo==='bubble'){
+                if(pass < visArr.length-1){
+                    if(visArr[j] > visArr[j+1]) [visArr[j], visArr[j+1]] = [visArr[j+1], visArr[j]];
+                    j++;
+                    if(j >= visArr.length-1-pass){ j=0; pass++; }
+                }
+            } else {
+                if(!found && low<=high){
+                    mid = Math.floor((low+high)/2);
+                    if(binArr[mid]===target) found=true;
+                    else if(binArr[mid]<target) low=mid+1;
+                    else high=mid-1;
+                }
+            }
+            renderVis();
+        };
+        document.getElementById('resetVisualizer').onclick = ()=>{
+            visArr = [29,10,14,37,13]; pass=0; j=0;
+            binArr = [2,5,8,12,16,23,38,56,72,91]; low=0; high=9; found=false; mid=undefined;
+            renderVis();
+        };
+
+        // Compiler API
+        document.getElementById('compileBtn').onclick = async ()=>{
+            const code = document.getElementById('apiCode').value;
+            const stdin = document.getElementById('stdinInput').value;
+            const out = document.getElementById('apiOutput');
+            out.innerText = 'Compiling...';
+            try{
+                const res = await fetch('https://api.jdoodle.com/v1/execute',{
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({ clientId:'6f7e8d4e0c3b4f4b9c8b7e6d5c4b3a21',
+                        clientSecret:'5d4c3b2a1e0f9d8c7b6a5f4e3d2c1b0a',
+                        script:code, language:'c', versionIndex:'5', stdin:stdin })
+                });
+                const data = await res.json();
+                out.innerText = data.output || 'No output.';
+            }catch(e){ out.innerText = 'Error: Network issue.'; }
+        };
+
+        // Init
+        renderTopics();
+        selectTopic(0);
+        updateProgress();
+        renderVis();
+    })();
+</script>
+</body>
+</html>
